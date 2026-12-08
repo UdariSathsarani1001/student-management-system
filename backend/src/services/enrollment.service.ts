@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import type { CreateEnrollmentDto, EnrollmentQuery } from '../validators/enrollment.validator';
 
@@ -25,7 +26,7 @@ export async function listEnrollments(query: EnrollmentQuery) {
   const { page, limit, studentId, courseId } = query;
   const skip = (page - 1) * limit;
 
-  const where: Parameters<typeof prisma.enrollment.findMany>[0]['where'] = {};
+  const where: Prisma.EnrollmentWhereInput = {};
   if (studentId) where.studentId = studentId;
   if (courseId) where.courseId = courseId;
 

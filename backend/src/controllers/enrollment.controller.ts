@@ -30,7 +30,7 @@ export async function listEnrollments(req: AuthenticatedRequest, res: Response):
 
 export async function deleteEnrollment(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
-    const result = await enrollmentService.deleteEnrollment(req.params.id);
+    const result = await enrollmentService.deleteEnrollment(req.params.id as string);
     if (!result) { notFound(res, 'Enrollment not found'); return; }
     noContent(res);
   } catch (e) {
