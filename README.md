@@ -109,7 +109,7 @@ On first startup the backend automatically:
 | Frontend | http://localhost:3000 |
 | Backend API | http://localhost:4000 |
 | Swagger UI | http://localhost:4000/api-docs |
-| PostgreSQL | `localhost:5432` (user/password from `.env`) |
+| PostgreSQL | `localhost:5433` (user/password from `.env`) |
 
 Data persists across restarts via the `postgres_data` named volume.
 
@@ -122,12 +122,12 @@ pgAdmin is a desktop client for inspecting the database — it is not the databa
 1. Open pgAdmin and add a new server:
    - **Name:** `Student Management Local`
    - **Host:** `localhost`
-   - **Port:** `5432`
+   - **Port:** `5433`
    - **Maintenance database:** `student_management`
    - **Username / password:** the `POSTGRES_USER` and `POSTGRES_PASSWORD` values from your `.env`
 2. Browse to `Databases → student_management → Schemas → public → Tables` to see `users`, `students`, `courses`, `enrollments` and `refresh_tokens`.
 
-> If a local PostgreSQL is already using port 5432, either stop it or change the db port mapping in `docker-compose.yml` to `5433:5432`, then connect pgAdmin to `localhost:5433`.
+> The Docker database is published on host port **5433** to avoid clashing with any locally installed PostgreSQL that already owns 5432. If your machine has nothing else on 5432, you can change the mapping in `docker-compose.yml` back to `5432:5432` and connect pgAdmin to port 5432.
 
 ---
 
@@ -137,8 +137,8 @@ pgAdmin is a desktop client for inspecting the database — it is not the databa
 
 ```bash
 cp .env.example .env
-# Edit DATABASE_URL to point to your local PostgreSQL:
-# DATABASE_URL=postgresql://postgres:yourpassword@localhost:5432/student_management
+# Edit DATABASE_URL to point to the Dockerized PostgreSQL:
+# DATABASE_URL=postgresql://app_user:yourpassword@127.0.0.1:5433/student_management
 ```
 
 ### 2. Backend
