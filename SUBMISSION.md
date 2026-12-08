@@ -14,7 +14,11 @@
 - **Branches:**
   - `master` (main/stable branch)
   - `develop` (integration branch)
-  - `feature/database-schema` (merged into develop)
+  - `feature/database-schema` (Prisma schema, migration, type fixes)
+  - `feature/auth` (JWT auth, migration SQL, Docker seed)
+  - `feature/api-documentation` (enriched Swagger spec)
+  - `feature/student-portal` (student self-service, auth context)
+  - `feature/ci-and-hardening` (CI workflow, rate limiting, expanded tests)
 - **Commits:** Multiple meaningful commits with conventional commit message style
 - **History visible:** Use `git log --oneline --graph --all` to see branch structure
 
@@ -80,17 +84,21 @@
 
 ### 5. Testing
 - **Framework:** Vitest + Supertest
-- **Suite:** `backend/tests/auth.test.ts`
+- **Suites:** `backend/tests/` — auth, students, courses, enrollments
 - **Coverage:**
-  - Login success/failure
-  - Invalid credentials/unknown email
-  - Token refresh and logout
-  - Role authorization (Admin vs Student)
-  - Student creation
-  - Duplicate prevention
+  - Login success/failure (wrong password, unknown email)
+  - Token refresh and logout (cookie session revocation)
+  - Role authorization (student blocked from all admin endpoints)
+  - Student CRUD, validation failures, duplicate email rejection, search and pagination
+  - Course CRUD, automatic code uppercasing, duplicate code rejection
+  - Enrollments: create, duplicate rejection, missing student/course, per-student filtering, delete
 - **Run:** `cd backend && npm run test`
 
-### 6. README and documentation
+### 6. Continuous integration and rate limiting
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`) — backend job with a PostgreSQL 16 service container (migrate + type-check + build + tests); frontend job (type-check + lint + build)
+- **Rate limiting:** login/refresh limited to 10 failed attempts per IP per 15 minutes; general 300 req/min across all API routes
+
+### 7. README and documentation
 - **Root README:** Complete setup instructions, tech stack, test credentials, security notes
 - **API documentation:** Comprehensive endpoint reference
 - **.env.example:** Annotated environment variable template
