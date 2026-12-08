@@ -9,9 +9,10 @@ COPY prisma ./prisma
 RUN npx prisma generate
 
 COPY . .
+# Build API (src/ → dist/) and seed (prisma/seed.ts → dist-seed/)
 RUN npm run build
 
-# ─── Production image ───────────────────────────────────────
+# ─── Production image ────────────────────────────────────────
 FROM node:20-alpine AS runner
 
 WORKDIR /app
@@ -23,6 +24,7 @@ COPY prisma ./prisma
 RUN npx prisma generate
 
 COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/dist-seed ./dist-seed
 
 EXPOSE 4000
 
