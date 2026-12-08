@@ -5,6 +5,7 @@ import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env';
 import { swaggerSpec } from './config/swagger';
 import { errorHandler } from './middleware/errorHandler';
+import { authLimiter, generalLimiter } from './middleware/rateLimit';
 
 import authRoutes from './routes/auth.routes';
 import adminRoutes from './routes/admin.routes';
@@ -15,7 +16,7 @@ import studentPortalRoutes from './routes/studentPortal.routes';
 
 const app = express();
 
-// ── CORS ────────────────────────────────────────────────────────────────────
+// ── CORS ─────────────────────────────────────────────────────────────────────
 app.use(
   cors({
     origin: env.FRONTEND_ORIGIN,
@@ -23,24 +24,28 @@ app.use(
   }),
 );
 
-// ── Body parsing ─────────────────────────────────────────────────────────────
+// ── Body parsing ──────────────────────────────────────────────────────────────
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// ── Swagger UI ───────────────────────────────────────────────────────────────
+// ── General rate limit (all API routes) ──────────────────────────────────────
+app.use('/api', generalLimiter);
+
+// ── Swagger UI ────────────────────────────────────────────────────────────────
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.get('/api-docs.json', (_req, res) => res.json(swaggerSpec));
 
-// ── Routes ───────────────────────────────────────────────────────────────────
-app.use('/api/auth', authRoutes);
+// ── Routes ────────────────────────────────────────────────────────────────────
+// Auth endpoints get a strict per-route limiter on login/refresh
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/enrollments', enrollmentRoutes);
 app.use('/api/student', studentPortalRoutes);
 
-// ── Health check ─────────────────────────────────────────────────────────────
+// ── Health check ──────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
 // ── Global error handler ──────────────────────────────────────────────────────
