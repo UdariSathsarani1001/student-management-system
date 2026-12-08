@@ -1,5 +1,8 @@
 FROM node:20-alpine AS builder
 
+# Prisma needs a compatible OpenSSL on Alpine
+RUN apk add --no-cache openssl libc6-compat
+
 WORKDIR /app
 
 COPY package*.json ./
@@ -14,6 +17,9 @@ RUN npm run build
 
 # ─── Production image ────────────────────────────────────────
 FROM node:20-alpine AS runner
+
+# Prisma needs a compatible OpenSSL on Alpine
+RUN apk add --no-cache openssl libc6-compat
 
 WORKDIR /app
 
