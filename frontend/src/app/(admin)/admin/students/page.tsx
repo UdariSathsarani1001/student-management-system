@@ -7,7 +7,6 @@ import { StudentForm } from '@/components/forms/StudentForm';
 import { Pagination } from '@/components/ui/Pagination';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import { Plus, Search } from 'lucide-react';
@@ -93,7 +92,6 @@ export default function StudentsPage() {
         <Button onClick={() => setCreateOpen(true)}><Plus size={16} className="mr-1" /> Add Student</Button>
       </div>
 
-      {/* Search */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm mb-4 p-4">
         <div className="relative max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -113,29 +111,20 @@ export default function StudentsPage() {
           <>
             <StudentTable students={students} onView={setViewTarget} onEdit={setEditTarget} onDelete={handleDelete} />
             {pagination.total > 0 && (
-              <Pagination
-                page={page}
-                totalPages={pagination.totalPages}
-                total={pagination.total}
-                limit={pagination.limit}
-                onPage={setPage}
-              />
+              <Pagination page={page} totalPages={pagination.totalPages} total={pagination.total} limit={pagination.limit} onPage={setPage} />
             )}
           </>
         )}
       </div>
 
-      {/* Create modal */}
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Add New Student">
         <StudentForm mode="create" onSubmit={handleCreate} loading={formLoading} />
       </Modal>
 
-      {/* Edit modal */}
       <Modal open={!!editTarget} onClose={() => setEditTarget(null)} title="Edit Student">
         {editTarget && <StudentForm mode="edit" student={editTarget} onSubmit={handleEdit} loading={formLoading} />}
       </Modal>
 
-      {/* View modal */}
       <Modal open={!!viewTarget} onClose={() => setViewTarget(null)} title="Student Details">
         {viewTarget && (
           <dl className="space-y-3 text-sm">

@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { generateStudentNumber } from '../utils/studentNumber';
 import type { CreateStudentDto, UpdateStudentDto, StudentQuery } from '../validators/student.validator';
@@ -46,7 +47,7 @@ export async function listStudents(query: StudentQuery) {
   const { page, limit, search, status } = query;
   const skip = (page - 1) * limit;
 
-  const where: Parameters<typeof prisma.student.findMany>[0]['where'] = {};
+  const where: Prisma.StudentWhereInput = {};
 
   if (search) {
     where.OR = [

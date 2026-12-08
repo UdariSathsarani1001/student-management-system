@@ -16,16 +16,16 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 const adminLinks = [
-  { href: '/admin',              label: 'Dashboard',  icon: LayoutDashboard },
-  { href: '/admin/students',     label: 'Students',   icon: Users },
-  { href: '/admin/courses',      label: 'Courses',    icon: BookOpen },
-  { href: '/admin/enrollments',  label: 'Enrollments', icon: ClipboardList },
+  { href: '/admin',                   label: 'Dashboard',   icon: LayoutDashboard },
+  { href: '/admin/students',          label: 'Students',    icon: Users },
+  { href: '/admin/courses',           label: 'Courses',     icon: BookOpen },
+  { href: '/admin/enrollments',       label: 'Enrollments', icon: ClipboardList },
 ];
 
 const studentLinks = [
-  { href: '/student',          label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/student/profile',  label: 'My Profile', icon: User },
-  { href: '/student/courses',  label: 'My Courses', icon: BookOpen },
+  { href: '/student',                 label: 'Dashboard',  icon: LayoutDashboard },
+  { href: '/student/profile',         label: 'My Profile', icon: User },
+  { href: '/student/courses',         label: 'My Courses', icon: BookOpen },
 ];
 
 export function Sidebar() {

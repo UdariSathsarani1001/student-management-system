@@ -29,7 +29,7 @@ export async function listCourses(req: AuthenticatedRequest, res: Response): Pro
 
 export async function getCourse(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
-    const course = await courseService.getCourse(req.params.id);
+    const course = await courseService.getCourse(req.params.id as string);
     if (!course) { notFound(res, 'Course not found'); return; }
     ok(res, course);
   } catch (e) {
@@ -40,7 +40,7 @@ export async function getCourse(req: AuthenticatedRequest, res: Response): Promi
 
 export async function updateCourse(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
-    const course = await courseService.updateCourse(req.params.id, req.body as UpdateCourseDto);
+    const course = await courseService.updateCourse(req.params.id as string, req.body as UpdateCourseDto);
     if (!course) { notFound(res, 'Course not found'); return; }
     ok(res, course);
   } catch (e: unknown) {
@@ -53,7 +53,7 @@ export async function updateCourse(req: AuthenticatedRequest, res: Response): Pr
 
 export async function deleteCourse(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
-    const result = await courseService.deleteCourse(req.params.id);
+    const result = await courseService.deleteCourse(req.params.id as string);
     if (!result) { notFound(res, 'Course not found'); return; }
     noContent(res);
   } catch (e: unknown) {

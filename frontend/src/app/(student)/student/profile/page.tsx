@@ -12,9 +12,9 @@ import { toast } from 'sonner';
 import type { StudentProfile } from '@/types';
 
 const schema = z.object({
-  fullName:    z.string().min(1, 'Required'),
-  phone:       z.string().optional(),
-  address:     z.string().optional(),
+  fullName: z.string().min(1, 'Required'),
+  phone:    z.string().optional(),
+  address:  z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -56,7 +56,6 @@ export default function ProfilePage() {
       <h1 className="text-2xl font-bold text-gray-900 mb-6">My Profile</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Info panel */}
         <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
           <h2 className="font-semibold text-gray-800 mb-4">Account Info</h2>
           <dl className="space-y-3 text-sm">
@@ -73,7 +72,6 @@ export default function ProfilePage() {
           </dl>
         </div>
 
-        {/* Edit form */}
         <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
           <h2 className="font-semibold text-gray-800 mb-4">Edit Profile</h2>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
