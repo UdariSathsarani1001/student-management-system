@@ -5,7 +5,7 @@
   "main": "dist/server.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
-    "build": "tsc",
+    "build": "tsc && tsc -p tsconfig.seed.json",
     "start": "node dist/server.js",
     "lint": "eslint src --ext .ts",
     "prisma:generate": "prisma generate",
@@ -16,7 +16,7 @@
     "test:watch": "vitest"
   },
   "prisma": {
-    "seed": "ts-node --transpile-only prisma/seed.ts"
+    "seed": "node dist-seed/prisma/seed.js"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
