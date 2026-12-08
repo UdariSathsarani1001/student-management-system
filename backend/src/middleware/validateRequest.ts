@@ -16,7 +16,8 @@ export function validateRequest(schema: ZodSchema, part: Part = 'body') {
       return;
     }
     // Replace with parsed/coerced values
-    (req as Record<string, unknown>)[part] = result.data;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (req as any)[part] = result.data;
     next();
   };
 }

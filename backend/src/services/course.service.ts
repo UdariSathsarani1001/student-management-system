@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import type { CreateCourseDto, UpdateCourseDto, CourseQuery } from '../validators/course.validator';
 
@@ -12,7 +13,7 @@ export async function listCourses(query: CourseQuery) {
   const { page, limit, search } = query;
   const skip = (page - 1) * limit;
 
-  const where: Parameters<typeof prisma.course.findMany>[0]['where'] = {};
+  const where: Prisma.CourseWhereInput = {};
 
   if (search) {
     where.OR = [

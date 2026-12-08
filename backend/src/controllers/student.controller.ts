@@ -29,7 +29,7 @@ export async function listStudents(req: AuthenticatedRequest, res: Response): Pr
 
 export async function getStudent(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
-    const student = await studentService.getStudent(req.params.id);
+    const student = await studentService.getStudent(req.params.id as string);
     if (!student) { notFound(res, 'Student not found'); return; }
     ok(res, student);
   } catch (e) {
@@ -40,7 +40,7 @@ export async function getStudent(req: AuthenticatedRequest, res: Response): Prom
 
 export async function updateStudent(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
-    const student = await studentService.updateStudent(req.params.id, req.body as UpdateStudentDto);
+    const student = await studentService.updateStudent(req.params.id as string, req.body as UpdateStudentDto);
     if (!student) { notFound(res, 'Student not found'); return; }
     ok(res, student);
   } catch (e: unknown) {
@@ -53,7 +53,7 @@ export async function updateStudent(req: AuthenticatedRequest, res: Response): P
 
 export async function deleteStudent(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
-    const result = await studentService.deleteStudent(req.params.id);
+    const result = await studentService.deleteStudent(req.params.id as string);
     if (!result) { notFound(res, 'Student not found'); return; }
     noContent(res);
   } catch (e) {
