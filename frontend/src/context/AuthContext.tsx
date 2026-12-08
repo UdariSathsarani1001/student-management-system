@@ -14,26 +14,32 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/** Fetch the full user object (includes nested student profile). */
+async function fetchMe(): Promise<User> {
+  const { data } = await api.get<{ success: boolean; data: User }>('/auth/me');
+  return data.data;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   const refreshUser = useCallback(async () => {
     try {
-      const { data } = await api.get('/auth/me');
-      setUser(data.data);
+      setUser(await fetchMe());
     } catch {
       setUser(null);
     }
   }, []);
 
-  // On mount try a silent refresh to restore session
+  // On mount: attempt a silent token refresh, then fetch the full user profile.
   useEffect(() => {
     (async () => {
       try {
         const { data } = await api.post('/auth/refresh');
         setAccessToken(data.data.accessToken);
-        setUser(data.data.user);
+        // /auth/refresh only returns a slim user; fetch full profile for student data
+        setUser(await fetchMe());
       } catch {
         setUser(null);
       } finally {
@@ -45,7 +51,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = async (email: string, password: string) => {
     const { data } = await api.post('/auth/login', { email, password });
     setAccessToken(data.data.accessToken);
-    setUser(data.data.user);
+    // Fetch full profile so student.studentNumber etc. are available immediately
+    setUser(await fetchMe());
   };
 
   const logout = async () => {
