@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "build": "prisma generate && tsc && tsc -p tsconfig.seed.json",
-    "vercel-build": "prisma generate",
+    "vercel-build": "prisma generate && prisma migrate deploy",
     "start": "node dist/server.js",
     "lint": "eslint src --ext .ts",
     "postinstall": "prisma generate",

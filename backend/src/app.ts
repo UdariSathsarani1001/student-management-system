@@ -2,8 +2,6 @@ import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import swaggerUi from 'swagger-ui-express';
-import { execSync } from 'child_process';
-import path from 'path';
 import { env } from './config/env';
 import { swaggerSpec } from './config/swagger';
 import { errorHandler } from './middleware/errorHandler';
@@ -15,24 +13,6 @@ import studentRoutes from './routes/student.routes';
 import courseRoutes from './routes/course.routes';
 import enrollmentRoutes from './routes/enrollment.routes';
 import studentPortalRoutes from './routes/studentPortal.routes';
-
-// ── Auto-migrate on cold start (Vercel serverless) ───────────────────────────
-// execSync is used so the first request waits for the schema to be ready.
-// prisma migrate deploy is idempotent — safe to run on every cold start.
-let _migrated = false;
-if (!_migrated) {
-  try {
-    execSync('npx prisma migrate deploy', {
-      stdio: 'pipe',
-      cwd: path.join(__dirname, '..'),
-    });
-    console.log('✅  Migrations applied');
-  } catch (e) {
-    // Migrations may already be applied — log and continue
-    console.warn('⚠️  migrate deploy output:', String(e).slice(0, 300));
-  }
-  _migrated = true;
-}
 
 const app = express();
 
