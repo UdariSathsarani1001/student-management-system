@@ -14,6 +14,6 @@
     "declarationMap": true,
     "sourceMap": true
   },
-  "include": ["src/**/*", "api/**/*", "server/**/*"],
+  "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "dist-seed", "tests"]
 }
