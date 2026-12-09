@@ -16,6 +16,8 @@ import studentPortalRoutes from './routes/studentPortal.routes';
 
 const app = express();
 
+app.set("trust proxy", 1);
+
 // ── CORS ─────────────────────────────────────────────────────────────────────
 app.use(
   cors({
