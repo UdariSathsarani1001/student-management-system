@@ -21,17 +21,20 @@ app.set("trust proxy", 1);
 // ── CORS ─────────────────────────────────────────────────────────────────────
 // FRONTEND_ORIGIN may be a comma-separated list, e.g.:
 // "https://student-management-frontend-sigma-ten.vercel.app,http://localhost:3000"
-const allowedOrigins = env.FRONTEND_ORIGIN.split(',').map((o) => o.trim());
+const rawOrigins = env.FRONTEND_ORIGIN || 'http://localhost:3000';
+const allowedOrigins = rawOrigins.split(',').map((o) => o.trim()).filter(Boolean);
+console.log('CORS allowed origins:', allowedOrigins);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow server-to-server requests (no origin) and listed origins
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error(`CORS: origin '${origin}' not allowed`));
-      }
+      // Allow server-to-server requests (no Origin header)
+      if (!origin) return callback(null, true);
+      // Allow any listed origin
+      if (allowedOrigins.some((o) => origin === o)) return callback(null, true);
+      // Block others — return false (no error) so Express sends 403, not 500
+      console.warn(`CORS blocked: ${origin}`);
+      callback(null, false);
     },
     credentials: true,
   }),
