@@ -1,7 +1,6 @@
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env';
 import { swaggerSpec } from './config/swagger';
 import { errorHandler } from './middleware/errorHandler';
@@ -50,8 +49,42 @@ app.use(cookieParser());
 // ── General rate limit (all API routes) ──────────────────────────────────────
 app.use('/api', generalLimiter);
 
-// ── Swagger UI ────────────────────────────────────────────────────────────────
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+// ── Swagger UI (CDN-based — works on Vercel serverless) ───────────────────────
+// swagger-ui-express cannot serve its static assets in a serverless environment.
+// Instead, serve a minimal HTML page that loads Swagger UI from unpkg CDN
+// and feeds it the spec JSON inline — no static file serving required.
+app.get('/api-docs', (_req, res) => {
+  const spec = JSON.stringify(swaggerSpec);
+  res.setHeader('Content-Type', 'text/html');
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Management System — API Docs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
+  <script>
+    window.onload = function () {
+      SwaggerUIBundle({
+        spec: ${spec},
+        dom_id: '#swagger-ui',
+        presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+        layout: 'StandaloneLayout',
+        deepLinking: true,
+      });
+    };
+  </script>
+</body>
+</html>`);
+});
+
+// Keep /api-docs/ (trailing slash) pointing to the same page
+app.get('/api-docs/', (_req, res) => res.redirect(301, '/api-docs'));
 app.get('/api-docs.json', (_req, res) => res.json(swaggerSpec));
 
 // ── Routes ────────────────────────────────────────────────────────────────────

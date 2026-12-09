@@ -18,6 +18,7 @@ const options: swaggerJsdoc.Options = {
       contact: { name: 'YMBA FutureGen Assessment' },
     },
     servers: [
+      { url: 'https://student-management-backend-bice.vercel.app/api', description: 'Production (Vercel)' },
       { url: 'http://localhost:4000/api', description: 'Local development' },
     ],
     tags: [
