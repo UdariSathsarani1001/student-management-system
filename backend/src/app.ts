@@ -58,8 +58,9 @@ app.use('/api/courses', courseRoutes);
 app.use('/api/enrollments', enrollmentRoutes);
 app.use('/api/student', studentPortalRoutes);
 
-// ── Health check ──────────────────────────────────────────────────────────────
+// ── Health check (accessible at both /health and /api/health) ─────────────────
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
 // ── Global error handler ──────────────────────────────────────────────────────
 app.use(errorHandler);
