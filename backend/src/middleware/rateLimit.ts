@@ -1,51 +1,31 @@
+import rateLimit from 'express-rate-limit';
 
-import type { Request } from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
-import parseForwarded from 'forwarded-parse';
-
-const clientIpKeyGenerator = (req: Request): string => {
-  let ip = req.ip || '127.0.0.1';
-
-  try {
-    const forwardedHeader = req.headers.forwarded;
-
-    if (forwardedHeader) {
-      const forwards = parseForwarded(forwardedHeader);
-
-      const client = forwards[0];
-
-      if (client?.for && !client.for.startsWith('_')) {
-        ip = client.for;
-      }
-    }
-  } catch (error) {
-    console.error('Forwarded header parsing failed:', error);
-  }
-
-  return ipKeyGenerator(ip);
-};
-
+/**
+ * Strict limiter for authentication endpoints — prevents brute-force attacks.
+ * Allows 10 failed attempts per IP per 15 minutes.
+ *
+ * We use the default key generator which reads req.ip (populated by Express
+ * from X-Forwarded-For when trust proxy is enabled). We deliberately avoid
+ * parsing the raw `Forwarded` header because Vercel injects non-RFC fields
+ * (sig=, exp=) that cause forwarded-parse to throw.
+ */
 export const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
+  windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: clientIpKeyGenerator,
-  message: {
-    success: false,
-    message: 'Too many requests, please try again later.',
-  },
+  message: { success: false, message: 'Too many requests, please try again later.' },
   skipSuccessfulRequests: true,
 });
 
+/**
+ * General API limiter — applies to all /api routes.
+ * 300 requests per IP per minute.
+ */
 export const generalLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 300,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: clientIpKeyGenerator,
-  message: {
-    success: false,
-    message: 'Too many requests, please try again later.',
-  },
+  message: { success: false, message: 'Too many requests, please try again later.' },
 });
