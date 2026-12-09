@@ -19,21 +19,23 @@ const app = express();
 app.set("trust proxy", 1);
 
 // ── CORS ─────────────────────────────────────────────────────────────────────
-// FRONTEND_ORIGIN may be a comma-separated list, e.g.:
-// "https://student-management-frontend-sigma-ten.vercel.app,http://localhost:3000"
-const rawOrigins = env.FRONTEND_ORIGIN || 'http://localhost:3000';
+// FRONTEND_ORIGIN may be a comma-separated list.
+// Always also allow localhost for local dev.
+const rawOrigins = (env.FRONTEND_ORIGIN || 'http://localhost:3000');
 const allowedOrigins = rawOrigins.split(',').map((o) => o.trim()).filter(Boolean);
-console.log('CORS allowed origins:', allowedOrigins);
 
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow server-to-server requests (no Origin header)
       if (!origin) return callback(null, true);
-      // Allow any listed origin
+      // Allow any explicitly listed origin
       if (allowedOrigins.some((o) => origin === o)) return callback(null, true);
-      // Block others — return false (no error) so Express sends 403, not 500
-      console.warn(`CORS blocked: ${origin}`);
+      // Allow localhost on any port for local development
+      if (/^https?:\/\/localhost(:\d+)?$/.test(origin)) return callback(null, true);
+      // Allow any *.vercel.app subdomain (covers preview and production deployments)
+      if (/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin)) return callback(null, true);
+      console.warn(`CORS blocked origin: ${origin}`);
       callback(null, false);
     },
     credentials: true,
