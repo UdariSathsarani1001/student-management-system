@@ -17,6 +17,9 @@ build/
 out/
 dist-seed/
 
+# Vercel output
+.vercel/
+
 # Logs
 logs/
 *.log
