@@ -16,10 +16,23 @@ import studentPortalRoutes from './routes/studentPortal.routes';
 
 const app = express();
 
+app.set("trust proxy", 1);
+
 // ── CORS ─────────────────────────────────────────────────────────────────────
+// FRONTEND_ORIGIN may be a comma-separated list, e.g.:
+// "https://student-management-frontend-sigma-ten.vercel.app,http://localhost:3000"
+const allowedOrigins = env.FRONTEND_ORIGIN.split(',').map((o) => o.trim());
+
 app.use(
   cors({
-    origin: env.FRONTEND_ORIGIN,
+    origin: (origin, callback) => {
+      // Allow server-to-server requests (no origin) and listed origins
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS: origin '${origin}' not allowed`));
+      }
+    },
     credentials: true,
   }),
 );

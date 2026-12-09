@@ -8,10 +8,14 @@ import { env } from '../config/env';
 const COOKIE_NAME = 'refreshToken';
 
 function cookieOptions() {
+  const isProduction = env.COOKIE_SECURE;
   return {
     httpOnly: true,
-    secure: env.COOKIE_SECURE,
-    sameSite: 'strict' as const,
+    secure: isProduction,
+    // SameSite=None is required when frontend and backend are on different
+    // domains (e.g. separate Vercel deployments). It must be paired with
+    // Secure=true. For local dev (same localhost), 'lax' is fine.
+    sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
     path: '/',
   };

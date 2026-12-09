@@ -10,7 +10,10 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32),
   ACCESS_TOKEN_TTL: z.string().default('15m'),
   REFRESH_TOKEN_TTL: z.string().default('7d'),
-  FRONTEND_ORIGIN: z.string().default('http://localhost:3000'),
+  FRONTEND_ORIGIN: z
+    .string()
+    .default('http://localhost:3000')
+    .describe('Comma-separated list of allowed CORS origins'),
   COOKIE_SECURE: z
     .string()
     .transform((v) => v === 'true')
